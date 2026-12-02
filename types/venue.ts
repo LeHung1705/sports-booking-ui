@@ -60,6 +60,9 @@ export interface VenueDetail {
   lng?: number;
   courts: VenueDetailCourtItem[];
   pricingConfig?: PricingRule[];
+  openTime?: string | null;   // "HH:mm:ss" tu backend
+  closeTime?: string | null;
+  isActive?: boolean | null;  // false = cho admin duyet
 }
 
 export interface VenueUpdateRequest {
@@ -76,6 +79,8 @@ export interface VenueUpdateRequest {
   bankName?: string;
   bankAccountNumber?: string;
   bankAccountName?: string;
+  openTime?: string;
+  closeTime?: string;
 }
 
 export type VenueListResponse = VenueListItem[];

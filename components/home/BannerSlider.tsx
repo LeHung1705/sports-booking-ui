@@ -16,7 +16,7 @@ interface BannerSliderProps {
 
 export const BannerSlider: React.FC<BannerSliderProps> = ({ banners }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = e.nativeEvent.contentOffset.x;

@@ -1,7 +1,6 @@
 import { Colors } from '@/constants/Colors';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useNavigation } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
@@ -42,7 +41,7 @@ const BANKS = [
 ];
 
 const CreateVenueScreen = () => {
-  const navigation = useNavigation<any>();
+
   const router = useRouter();
 
   // State Form
@@ -340,7 +339,7 @@ const CreateVenueScreen = () => {
           [
             {
               text: "Để sau",
-              onPress: () => navigation.goBack(),
+              onPress: () => router.back(),
               style: "cancel"
             },
             {

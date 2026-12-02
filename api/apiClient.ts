@@ -1,12 +1,26 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import Constants from "expo-constants";
 import { router } from "expo-router";
 
-// ⚠️ QUAN TRỌNG: Đổi thành IP máy bạn
-// Windows: ipconfig → IPv4 Address
-// Mac: ifconfig getifaddr en0
+// Địa chỉ backend — KHÔNG cần sửa code khi đổi máy / đổi Wi-Fi:
+//  1. Nếu có biến môi trường EXPO_PUBLIC_API_URL (file .env.local hoặc đặt trước lệnh expo start) → dùng nó.
+//     Ví dụ: EXPO_PUBLIC_API_URL=http://192.168.1.10:8080/api/v1
+//  2. Không có → tự lấy IP của laptop đang chạy Metro (Expo Go đã kết nối được IP này),
+//     backend chạy cùng laptop ở cổng 8080.
+const resolveApiBaseUrl = (): string => {
+  const fromEnv = process.env.EXPO_PUBLIC_API_URL;
+  if (fromEnv) return fromEnv.replace(/\/+$/, "");
 
-const API_BASE_URL = "http://192.168.102.51:8080/api/v1";
+  const hostUri = Constants.expoConfig?.hostUri; // vd "192.168.102.54:8081"
+  const host = hostUri?.split(":")[0];
+  if (host) return `http://${host}:8080/api/v1`;
+
+  return "http://localhost:8080/api/v1";
+};
+
+const API_BASE_URL = resolveApiBaseUrl();
+if (__DEV__) console.log("🌐 API_BASE_URL =", API_BASE_URL);
 
 
 const apiClient = axios.create({

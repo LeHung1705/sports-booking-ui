@@ -222,7 +222,7 @@ export default function MyBookingsScreen() {
 
     return (
         <View style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
+            <StatusBar barStyle="dark-content" />
             <CustomHeader title="Lịch sử đặt sân" showBackButton={true} />
 
             <View style={styles.categoryWrapper}>

@@ -34,7 +34,7 @@ export default function RootLayout() {
     // 3. Lắng nghe khi người dùng BẤM vào thông báo (Background/Killed -> Open)
     responseListener.current = Notifications.addNotificationResponseReceivedListener(async (response) => {
       console.log("👆 Người dùng bấm thông báo:", response);
-      const data = response.notification.request.content.data;
+      const data = (response.notification.request.content.data ?? {}) as Record<string, any>;
       const type = data.type; // VENUE_CREATED, BOOKING_CREATED, etc.
       
       // Map keys from snake_case or camelCase

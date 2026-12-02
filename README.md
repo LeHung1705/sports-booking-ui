@@ -1,4 +1,11 @@
-# Welcome to your Expo app 👋
+# TechBo - app đặt sân (Expo SDK 58)
+
+> **Cài đặt, chạy app trên laptop + điện thoại, và checklist test giao diện:** xem repo backend, thư mục [docs/huong-dan-trien-khai](https://github.com/LeHung1705/sports-booking-api/tree/main/docs/huong-dan-trien-khai).
+>
+> Tóm tắt: `npm install` → `npx.cmd expo login` → `npx.cmd expo start --clear` → quét QR bằng Expo Go (cùng Wi-Fi). Backend phải đang chạy trên cùng laptop (cổng 8080); app tự dò IP laptop.
+
+---
+
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 

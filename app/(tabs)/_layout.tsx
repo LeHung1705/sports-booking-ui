@@ -35,7 +35,7 @@ export default function TabLayout() {
         options={{
           title: "Trang chủ",
           tabBarIcon: ({ color, size }) => (
-            <Feather name="home" size={22} color={color} />
+            <Feather name="home" size={22} color={color as string} />
           ),
         }}
       />
@@ -45,7 +45,7 @@ export default function TabLayout() {
         options={{
           title: "Bản đồ",
           tabBarIcon: ({ color, size }) => (
-            <Feather name="map" size={22} color={color} />
+            <Feather name="map" size={22} color={color as string} />
           ),
         }}
       />
@@ -54,7 +54,7 @@ export default function TabLayout() {
         name="notification"
         options={{
           title: "Thông báo",
-          tabBarIcon: ({ color }) => <Feather name="bell" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="bell" size={22} color={color as string} />,
           tabBarBadge: unreadCount > 0 ? (unreadCount > 9 ? "9+" : unreadCount) : undefined,
           tabBarBadgeStyle: {
             backgroundColor: "#ef4444",
@@ -70,7 +70,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: "Tài khoản",
-          tabBarIcon: ({ color }) => <Feather name="user" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="user" size={22} color={color as string} />,
         }}
       />
 

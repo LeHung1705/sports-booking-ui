@@ -343,7 +343,7 @@ export default function SearchScreen() {
               <Text style={styles.resultsCount}>
                 Tìm thấy {venues.length} sân phù hợp
               </Text>
-            ) : null
+            ) : undefined
           }
           showsVerticalScrollIndicator={false}
         />

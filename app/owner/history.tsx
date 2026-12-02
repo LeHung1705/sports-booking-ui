@@ -83,7 +83,8 @@ export default function OwnerHistoryScreen() {
 
       // Fetch Bookings
       const bookingData = await bookingApi.getOwnerBookings({
-        statuses: ["COMPLETED", "CONFIRMED"],
+        // Đơn đã chốt tiền; REVIEWED = đã hoàn thành + khách đã đánh giá, vẫn là doanh thu
+        statuses: ["COMPLETED", "CONFIRMED", "REVIEWED"],
         venueId: selectedVenueId || undefined,
         from: start.toISOString(),
         to: end.toISOString()
