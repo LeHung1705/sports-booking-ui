@@ -111,7 +111,6 @@ export default function CreateVoucherScreen() {
           { text: 'OK', onPress: () => router.back() }
       ]);
     } catch (error: any) {
-      console.error("Create voucher error:", error);
       const msg = error.response?.data?.message || 'Có lỗi xảy ra';
       Alert.alert('Thất bại', msg);
     } finally {
