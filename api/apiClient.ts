@@ -74,7 +74,9 @@ apiClient.interceptors.response.use(
       console.log(`❌ API Error [${status}]:`, error.response.data);
       
       // Token hết hạn → xóa và yêu cầu đăng nhập lại
-      if (status === 401) {
+      // (Bỏ qua chính API đăng nhập: 401 ở đó là sai email/mật khẩu, màn login tự báo lỗi)
+      const isLoginCall = error.config?.url?.includes("/auth/login");
+      if (status === 401 && !isLoginCall) {
         await AsyncStorage.multiRemove(["accessToken", "userRole", "userId", "role"]);
         console.log("🔐 Token expired, redirecting to login...");
         router.replace("/login");

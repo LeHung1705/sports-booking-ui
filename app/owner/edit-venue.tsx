@@ -75,6 +75,9 @@ export default function EditVenueScreen() {
   const [closeTime, setCloseTime] = useState<Date>(new Date(new Date().setHours(22, 0, 0, 0)));
   const [activePicker, setActivePicker] = useState<'open' | 'close' | null>(null);
 
+  // Golden Hours State (giá theo khung giờ, áp cho mọi sân con)
+  const [goldenRules, setGoldenRules] = useState<GoldenRuleForm[]>([]);
+
   const [geocoding, setGeocoding] = useState(false);
   const placeholderImage = "https://via.placeholder.com/800x400.png?text=Venue+Image";
 
@@ -117,6 +120,15 @@ export default function EditVenueScreen() {
           setCloseTime(d);
         }
 
+        // Fill golden hours
+        setGoldenRules(
+          (detail.pricingConfig || []).map((r) => ({
+            startTime: r.startTime.slice(0, 5),
+            endTime: r.endTime.slice(0, 5),
+            price: String(r.pricePerHour ?? ""),
+          }))
+        );
+
       } catch (error) {
         console.error("Failed to load venue detail", error);
         Alert.alert("Lỗi", "Không tải được thông tin sân.");
@@ -156,6 +168,10 @@ export default function EditVenueScreen() {
     if (Platform.OS === 'android') setActivePicker(null);
   };
 
+  const updateGoldenRule = (index: number, patch: Partial<GoldenRuleForm>) => {
+    setGoldenRules((rules) => rules.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  };
+
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
   };
@@ -165,6 +181,19 @@ export default function EditVenueScreen() {
     if (!id) {
       Alert.alert("Lỗi", "Không tìm thấy thông tin sân.");
       return;
+    }
+
+    // Kiểm tra khung giờ vàng trước khi gửi (backend cũng kiểm tra lại)
+    const TIME_RE = /^([01]\d|2[0-3]):(00|30)$/;
+    for (const [i, r] of goldenRules.entries()) {
+      if (!TIME_RE.test(r.startTime) || !TIME_RE.test(r.endTime)) {
+        Alert.alert("Giờ vàng chưa hợp lệ", `Khung ${i + 1}: nhập giờ dạng HH:mm, phút là 00 hoặc 30 (ví dụ 17:00, 21:30).`);
+        return;
+      }
+      if (!(Number(r.price) >= 1000)) {
+        Alert.alert("Giờ vàng chưa hợp lệ", `Khung ${i + 1}: giá mỗi giờ tối thiểu 1.000đ.`);
+        return;
+      }
     }
 
     setSaving(true);
@@ -210,6 +239,11 @@ export default function EditVenueScreen() {
         bankAccountName: bankAccountName.trim(),
         openTime: formatTime(openTime),
         closeTime: formatTime(closeTime),
+        pricingConfig: goldenRules.map((r) => ({
+          startTime: r.startTime,
+          endTime: r.endTime,
+          pricePerHour: Number(r.price),
+        })),
       };
 
       await venueApi.updateVenue(id, payload);
@@ -443,6 +477,76 @@ Lng: ${lngValue.toFixed(6)}`);
                 )}
             </View>
 
+            {/* Golden Hours Section */}
+            <View style={styles.sectionCard}>
+                <Text style={styles.sectionTitle}>Giờ vàng (giá theo khung giờ)</Text>
+                <Text style={styles.helperText}>
+                    Trong khung giờ vàng, mọi sân con tính theo giá này thay cho giá thường. Giờ kết thúc 00:00 nghĩa là đến hết ngày.
+                </Text>
+                {goldenRules.length === 0 ? (
+                    <Text style={[styles.muted, { marginTop: 8 }]}>Chưa cài giờ vàng, tất cả các giờ tính giá thường.</Text>
+                ) : (
+                    goldenRules.map((rule, idx) => (
+                        <View key={idx} style={styles.goldenRow}>
+                            <View style={styles.goldenTimeCol}>
+                                <Text style={styles.label}>Từ</Text>
+                                <View style={styles.inputRowSoft}>
+                                    <TextInput
+                                        style={styles.input}
+                                        value={rule.startTime}
+                                        onChangeText={(v) => updateGoldenRule(idx, { startTime: v })}
+                                        placeholder="17:00"
+                                        placeholderTextColor={Colors.textSecondary}
+                                        keyboardType="numbers-and-punctuation"
+                                        maxLength={5}
+                                    />
+                                </View>
+                            </View>
+                            <View style={styles.goldenTimeCol}>
+                                <Text style={styles.label}>Đến</Text>
+                                <View style={styles.inputRowSoft}>
+                                    <TextInput
+                                        style={styles.input}
+                                        value={rule.endTime}
+                                        onChangeText={(v) => updateGoldenRule(idx, { endTime: v })}
+                                        placeholder="22:00"
+                                        placeholderTextColor={Colors.textSecondary}
+                                        keyboardType="numbers-and-punctuation"
+                                        maxLength={5}
+                                    />
+                                </View>
+                            </View>
+                            <View style={styles.goldenPriceCol}>
+                                <Text style={styles.label}>Giá/giờ (đ)</Text>
+                                <View style={styles.inputRowSoft}>
+                                    <TextInput
+                                        style={styles.input}
+                                        value={rule.price}
+                                        onChangeText={(v) => updateGoldenRule(idx, { price: v.replace(/[^0-9]/g, "") })}
+                                        placeholder="200000"
+                                        placeholderTextColor={Colors.textSecondary}
+                                        keyboardType="number-pad"
+                                    />
+                                </View>
+                            </View>
+                            <TouchableOpacity
+                                style={styles.goldenRemoveBtn}
+                                onPress={() => setGoldenRules((rules) => rules.filter((_, i) => i !== idx))}
+                                accessibilityLabel={`Xóa khung giờ vàng ${idx + 1}`}
+                            >
+                                <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                            </TouchableOpacity>
+                        </View>
+                    ))
+                )}
+                <TouchableOpacity
+                    style={[styles.pickBtn, { marginTop: 12 }]}
+                    onPress={() => setGoldenRules((rules) => [...rules, { startTime: "17:00", endTime: "22:00", price: "" }])}
+                >
+                    <Text style={styles.pickBtnText}>+ Thêm khung giờ vàng</Text>
+                </TouchableOpacity>
+            </View>
+
             {/* Bank Info Section */}
             <View style={styles.sectionCard}>
                 <Text style={styles.sectionTitle}>Thông tin ngân hàng</Text>
@@ -540,6 +644,13 @@ Lng: ${lngValue.toFixed(6)}`);
       </KeyboardAvoidingView>
     </View>
   );
+}
+
+/** Một dòng giờ vàng trên form (giữ dạng chuỗi để người dùng gõ tự do, chuyển kiểu khi lưu) */
+interface GoldenRuleForm {
+  startTime: string; // "HH:mm"
+  endTime: string;   // "HH:mm"
+  price: string;     // số đồng/giờ
 }
 
 interface LabeledInputProps {
@@ -694,6 +805,24 @@ const styles = StyleSheet.create({
   },
   inlineHalf: {
     flex: 1,
+  },
+  goldenRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: 8,
+    marginTop: 12,
+  },
+  goldenTimeCol: {
+    width: 72,
+  },
+  goldenPriceCol: {
+    flex: 1,
+  },
+  goldenRemoveBtn: {
+    height: 44,
+    width: 36,
+    alignItems: "center",
+    justifyContent: "center",
   },
   gpsRow: {
     flexDirection: "row",

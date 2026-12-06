@@ -65,7 +65,10 @@ export default function LoginScreen() {
         { text: "OK", onPress: () => router.replace("/(tabs)") },
       ]);
     } catch (error: any) {
-      Alert.alert("Error", error.response?.data?.message || "Login failed");
+      // Backend trả {"message": "Email hoặc mật khẩu không đúng"} / "Đăng nhập sai quá nhiều lần..."
+      const msg = error.response?.data?.message
+        || (error.response ? "Đăng nhập thất bại" : "Không kết nối được máy chủ. Kiểm tra backend và Wi-Fi.");
+      Alert.alert("Đăng nhập thất bại", msg);
     } finally {
       setLoading(false);
     }

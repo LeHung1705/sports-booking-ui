@@ -81,6 +81,8 @@ export interface VenueUpdateRequest {
   bankAccountName?: string;
   openTime?: string;
   closeTime?: string;
+  /** Khung giờ vàng: gửi [] để xóa hết, bỏ trống để giữ nguyên */
+  pricingConfig?: PricingRule[];
 }
 
 export type VenueListResponse = VenueListItem[];
